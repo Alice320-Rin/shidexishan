@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西山尋道錄 · 始得西山宴遊記RPG</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "KaiTi", "BiauKai", "楷體", "STKaiti", "Noto Serif TC", serif;
+  }
+
+  body {
+    background: #edf5f0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(180, 220, 200, 0.4) 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(200, 230, 210, 0.4) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='300' height='300' viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 220 Q80 180 150 200 T300 190 L300 300 L0 300 Z' fill='%23cfe5d9' fill-opacity='0.3'/%3E%3Cpath d='M0 250 Q100 210 200 230 T300 225 L300 300 L0 300 Z' fill='%23b8d8c8' fill-opacity='0.25'/%3E%3Cpath d='M50 270 Q120 250 180 260 T300 255 L300 300 L0 300 L0 275 Z' fill='%23a8c9b8' fill-opacity='0.2'/%3E%3C/svg%3E");
+    color: #1e4d38;
+    min-height: 100vh;
+  }
+
+  .title-screen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    animation: fadeIn 1.5s ease;
+  }
+
+  .game-logo {
+    font-size: 52px;
+    color: #1a5c3e;
+    margin-bottom: 10px;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+    letter-spacing: 8px;
+  }
+
+  .game-sub {
+    font-size: 22px;
+    color: #4a7c66;
+    margin-bottom: 60px;
+    letter-spacing: 3px;
+  }
+
+  .menu-btn {
+    padding: 18px 60px;
+    font-size: 22px;
+    background: linear-gradient(135deg, #2d7d5b, #1a5c3e);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(26, 92, 62, 0.35);
+    transition: all 0.3s ease;
+    margin: 10px;
+  }
+
+  .menu-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(26, 92, 62, 0.45);
+  }
+
+  .menu-btn.secondary {
+    background: linear-gradient(135deg, #7ba892, #5d8f76);
+  }
+
+  .create-char {
+    display: none;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .char-panel {
+    background: white;
+    border-radius: 16px;
+    padding: 35px;
+    border: 3px solid #b8d8c8;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+
+  .char-title {
+    font-size: 28px;
+    color: #1a5c3e;
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px dashed #b8d8c8;
+  }
+
+  .form-group {
+    margin-bottom: 25px;
+  }
+
+  .form-label {
+    font-size: 18px;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .form-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+    border: 2px solid #b8d8c8;
+    border-radius: 8px;
+    font-size: 17px;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: #2d7d5b;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+    padding: 10px 15px;
+    background: #f5f9f7;
+    border-radius: 8px;
+  }
+
+  .stat-name {
+    font-size: 17px;
+    font-weight: bold;
+  }
+
+  .stat-bar {
+    flex: 1;
+    height: 10px;
+    background: #e0ebe5;
+    border-radius: 5px;
+    margin: 0 15px;
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4a7c66, #2d7d5b);
+    border-radius: 5px;
+    transition: width 0.3s ease;
+  }
+
+  .stat-val {
+    width: 40px;
+    text-align: right;
+    font-weight: bold;
+    color: #1a5c3e;
+  }
+
+  .game-main {
+    display: none;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+  }
+
+  .status-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 15px 25px;
+    border: 2px solid #b8d8c8;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .player-avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e8f4ee, #c8e6d6);
+    border: 3px solid #4a7c66;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+  }
+
+  .player-name {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1a5c3e;
+  }
+
+  .player-title {
+    font-size: 14px;
+    color: #6a9985;
+  }
+
+  .hp-mp {
+    display: flex;
+    gap: 20px;
+  }
+
+  .bar-box {
+    width: 150px;
+  }
+
+  .bar-label {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .bar-outer {
+    height: 12px;
+    background: #e0ebe5;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .hp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #e74c3c, #f39c12);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+  }
+
+  .mp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #3498db, #2ecc71);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+  }
+
+  .game-area {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 15px;
+  }
+
+  .side-menu {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    border: 2px solid #b8d8c8;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  }
+
+  .menu-item {
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+  }
+
+  .menu-item:hover {
+    background: #f0f7f3;
+  }
+
+  .menu-item.active {
+    background: #2d7d5b;
+    color: white;
+  }
+
+  .main-panel {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid #b8d8c8;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  .story-panel {
+    padding: 30px;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .scene-title {
+    font-size: 26px;
+    color: #1a5c3e;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .story-text {
+    font-size: 18px;
+    line-height: 2.2;
+    padding: 25px;
+    background: #f8faf9;
+    border-radius: 10px;
+    border-left: 5px solid #4a7c66;
+    margin-bottom: 25px;
+    text-indent: 2em;
+  }
+
+  .dialog-box {
+    background: linear-gradient(135deg, #f0f7f3, #e8f4ee);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+
+  .dialog-speaker {
+    font-size: 17px;
+    font-weight: bold;
+    color: #1a5c3e;
+    margin-bottom: 10px;
+  }
+
+  .dialog-content {
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .choice-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .choice-btn {
+    padding: 15px 20px;
+    background: white;
+    border: 2px solid #b8d8c8;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.3s ease;
+  }
+
+  .choice-btn:hover {
+    background: #f0f7f3;
+    border-color: #2d7d5b;
+    transform: translateX(5px);
+  }
+
+  .battle-panel {
+    padding: 30px;
+    display: none;
+    animation: slideUp 0.6s ease;
+  }
+
+  .battle-title {
+    font-size: 28px;
+    text-align: center;
+    color: #1a5c3e;
+    margin-bottom: 25px;
+  }
+
+  .enemy-info {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #fdf0f0;
+    border-radius: 10px;
+    border: 2px solid #e8c0c0;
+  }
+
+  .enemy-name {
+    font-size: 22px;
+    color: #c0392b;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .enemy-hp {
+    width: 60%;
+    margin: 0 auto;
+  }
+
+  .question-battle {
+    background: #f8faf9;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+
+  .battle-question {
+    font-size: 20px;
+    color: #1a5c3e;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .options-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .option-btn {
+    padding: 14px 20px;
+    background: white;
+    border: 2px solid #d0e3d9;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: #f0f7f3;
+    border-color: #2d7d5b;
+  }
+
+  .option-btn.correct {
+    background: #d4f5e3;
+    border-color: #27ae60;
+    color: #1e7e47;
+  }
+
+  .option-btn.wrong {
+    background: #fde0dc;
+    border-color: #e74c3c;
+    color: #c0392b;
+  }
+
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  .battle-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .skill-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .skill-defend {
+    background: #f39c12;
+    color: white;
+  }
+
+  .skill-heal {
+    background: #27ae60;
+    color: white;
+  }
+
+  .skill-next {
+    background: #2d7d5b;
+    color: white;
+    display: none;
+  }
+
+  .skill-retry {
+    background: #7ba892;
+    color: white;
+    display: none;
+  }
+
+  .battle-log {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f5f9f7;
+    border-radius: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .map-panel {
+    padding: 30px;
+    display: none;
+  }
+
+  .map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .map-title {
+    font-size: 24px;
+    color: #1a5c3e;
+    font-weight: bold;
+  }
+
+  .explore-progress {
+    font-size: 15px;
+    color: #6a9985;
+  }
+
+  .map-container {
+    position: relative;
+    height: 380px;
+    background: linear-gradient(180deg, #e8f4ee 0%, #d4e8df 100%);
+    border-radius: 12px;
+    border: 2px solid #b8d8c8;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .map-bg-mountain {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 100%, #a8c9b8 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, #94b8a6 0%, transparent 70%),
+      radial-gradient(ellipse 70% 45% at 80% 100%, #b8d8c8 0%, transparent 70%);
+    opacity: 0.6;
+  }
+
+  .map-bg-river {
+    position: absolute;
+    bottom: 20%;
+    left: 10%;
+    width: 30%;
+    height: 8px;
+    background: #7dbcea;
+    border-radius: 4px;
+    opacity: 0.5;
+    transform: rotate(-15deg);
+  }
+
+  .map-point {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #c8e6d6;
+    border: 3px solid #4a7c66;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    color: #1a5c3e;
+    z-index: 2;
+    font-size: 14px;
+  }
+
+  .map-point.current {
+    background: #2d7d5b;
+    color: white;
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(45, 125, 91, 0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(45, 125, 91, 0.5); }
+    50% { box-shadow: 0 0 30px rgba(45, 125, 91, 0.8); }
+  }
+
+  .map-point.locked {
+    background: #ddd;
+    border-color: #aaa;
+    color: #888;
+    cursor: not-allowed;
+  }
+
+  .map-point.unlocked:hover {
+    transform: scale(1.15);
+  }
+
+  .map-point.visited {
+    background: #a8d9c0;
+  }
+
+  .map-label {
+    position: absolute;
+    bottom: -28px;
+    font-size: 13px;
+    white-space: nowrap;
+    width: 100px;
+    text-align: center;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #2c3e50;
+    font-weight: normal;
+  }
+
+  .spot-detail {
+    background: #f8faf9;
+    border-radius: 12px;
+    padding: 25px;
+    border: 2px solid #d0e3d9;
+    animation: slideUp 0.5s ease;
+  }
+
+  .spot-name {
+    font-size: 22px;
+    color: #1a5c3e;
+    margin-bottom: 15px;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .spot-scene {
+    font-size: 17px;
+    line-height: 2;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #4a7c66;
+    margin-bottom: 15px;
+    text-indent: 2em;
+  }
+
+  .spot-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .spot-btn {
+    padding: 10px 20px;
+    border: 2px solid #b8d8c8;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.3s ease;
+  }
+
+  .spot-btn:hover {
+    background: #f0f7f3;
+    border-color: #2d7d5b;
+  }
+
+  .spot-btn.primary {
+    background: #2d7d5b;
+    color: white;
+    border-color: #2d7d5b;
+  }
+
+  .spot-btn.primary:hover {
+    background: #1a5c3e;
+  }
+
+  .bag-panel,
+  .talent-panel,
+  .status-panel-inner {
+    padding: 30px;
+    display: none;
+  }
+
+  .bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+  }
+
+  .item-card {
+    padding: 15px;
+    background: #f8faf9;
+    border: 2px solid #d0e3d9;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .item-card:hover {
+    border-color: #2d7d5b;
+    transform: translateY(-3px);
+  }
+
+  .item-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+
+  .item-name {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .item-desc {
+    font-size: 12px;
+    color: #6a9985;
+  }
+
+  .item-count {
+    font-size: 13px;
+    color: #2d7d5b;
+    margin-top: 5px;
+  }
+
+  .talent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .talent-card {
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #d0e3d9;
+    background: #f8faf9;
+    transition: all 0.3s ease;
+  }
+
+  .talent-card.unlocked {
+    border-color: #2d7d5b;
+    background: linear-gradient(135deg, #f0f7f3, #e0f0e8);
+    box-shadow: 0 4px 12px rgba(45, 125, 91, 0.2);
+  }
+
+  .talent-card.locked {
+    opacity: 0.6;
+    filter: grayscale(0.5);
+  }
+
+  .talent-icon {
+    font-size: 40px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .talent-name {
+    font-size: 19px;
+    color: #1a5c3e;
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  .talent-effect {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #2c3e50;
+  }
+
+  .ending-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 30px;
+    animation: fadeIn 2s ease;
+  }
+
+  .ending-title {
+    font-size: 42px;
+    color: #1a5c3e;
+    margin-bottom: 30px;
+    letter-spacing: 5px;
+  }
+
+  .ending-text {
+    font-size: 19px;
+    line-height: 2.2;
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding: 30px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 12px;
+    border: 2px solid #b8d8c8;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .game-area {
+      grid-template-columns: 1fr;
+    }
+    .side-menu {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+    }
+    .menu-item {
+      white-space: nowrap;
+      margin-bottom: 0;
+    }
+    .game-logo {
+      font-size: 36px;
+    }
+    .hp-mp {
+      width: 100%;
+      justify-content: space-around;
+    }
+    .map-container {
+      height: 300px;
+    }
+    .map-point {
+      width: 42px;
+      height: 42px;
+      font-size: 12px;
+    }
+    .map-label {
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="title-screen" id="titleScreen">
+  <h1 class="game-logo">西山尋道錄</h1>
+  <p class="game-sub">—— 始得西山宴遊記 · 文學RPG ——</p>
+  <button type="button" class="menu-btn" onclick="showCreate()">開始遊歷</button>
+  <button type="button" class="menu-btn secondary" onclick="showStory()">故事背景</button>
+</div>
+
+<div class="create-char" id="createChar">
+  <div class="char-panel">
+    <h2 class="char-title">📜 創建你的書生角色</h2>
+
+    <div class="form-group">
+      <label class="form-label" for="playerName">角色姓名</label>
+      <input type="text" class="form-input" id="playerName" placeholder="請輸入你的名字" value="柳子厚">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">角色稟賦（初始屬性）</label>
+
+      <div class="stat-row">
+        <span class="stat-name">📖 文採</span>
+        <div class="stat-bar"><div class="stat-fill" style="width: 70%"></div></div>
+        <span class="stat-val">7</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">💚 心境</span>
+        <div class="stat-bar"><div class="stat-fill" style="width: 50%"></div></div>
+        <span class="stat-val">5</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">⚔️ 膽識</span>
+        <div class="stat-bar"><div class="stat-fill" style="width: 60%"></div></div>
+        <span class="stat-val">6</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">👁️ 洞察</span>
+        <div class="stat-bar"><div class="stat-fill" style="width: 65%"></div></div>
+        <span class="stat-val">6</span>
+      </div>
+    </div>
+
+    <p style="text-align:center; color:#6a9985; margin-bottom:20px; font-size:14px;">
+      你是一名貶居永州的文人，滿腹才華卻鬱鬱不得志。<br>
+      傳聞西山有異境，踏上征途，尋找心靈的出路。
+    </p>
+
+    <div style="text-align:center;">
+      <button type="button" class="menu-btn" onclick="startGame()">踏入永州</button>
+    </div>
+  </div>
+</div>
+
+<div class="game-main" id="gameMain">
+  <div class="status-bar">
+    <div class="player-info">
+      <div class="player-avatar">🎋</div>
+      <div>
+        <div class="player-name" id="nameDisplay">柳子厚</div>
+        <div class="player-title" id="titleDisplay">貶謫文人 · 初入西山</div>
+      </div>
+    </div>
+    <div class="hp-mp">
+      <div class="bar-box">
+        <div class="bar-label">❤️ 心神值 <span id="hpText">100</span>/<span id="hpMaxText">100</span></div>
+        <div class="bar-outer"><div class="hp-bar" id="hpBar" style="width: 100%"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-label">💧 文氣值 <span id="mpText">100</span>/<span id="mpMaxText">100</span></div>
+        <div class="bar-outer"><div class="mp-bar" id="mpBar" style="width: 100%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="side-menu">
+      <div class="menu-item active" data-menu="story" onclick="switchMenu('story')">📜 劇情</div>
+      <div class="menu-item" data-menu="map" onclick="switchMenu('map')">🗺️ 西山遊歷</div>
+      <div class="menu-item" data-menu="bag" onclick="switchMenu('bag')">🎒 背包</div>
+      <div class="menu-item" data-menu="talent" onclick="switchMenu('talent')">⭐ 天賦</div>
+      <div class="menu-item" data-menu="status" onclick="switchMenu('status')">📊 屬性</div>
+    </div>
+
+    <div class="main-panel">
+      <div class="story-panel" id="storyPanel">
+        <h3 class="scene-title">第一幕：惴慄之境</h3>
+        <div class="story-text">
+          元和四年，你貶居永州已數載。閒暇時日，恒惴慄，與徒侶登高山，入深林，窮迴溪，幽泉怪石，無遠不到。到則披草而坐，傾壺而醉。醉則更相枕以臥，臥而夢。以為凡是州之山水有異態者，皆我有也。
+          <br><br>
+          然則心中鬱結終未能解。這日，坐於法華西亭，遙望西山，忽見其氣象不凡，隱有異色。你心中一動——莫非此山，方能解我心頭之結？
+        </div>
+
+        <div class="dialog-box">
+          <div class="dialog-speaker">💭 你心中暗想</div>
+          <div class="dialog-content">
+            「吾遊遍永州諸山，卻從未聞西山之勝。今日望之，其高下之勢，隱然有大家氣象。若不親往一探，豈不錯過？」
+          </div>
+        </div>
+
+        <div class="choice-area">
+          <button type="button" class="choice-btn" onclick="switchMenu('map')">🗺️ 打開山水地圖，啟程往西山</button>
+          <button type="button" class="choice-btn" onclick="restHeal()">💤 先休憩片刻，穩定心神再出發</button>
+        </div>
+      </div>
+
+      <div class="battle-panel" id="battlePanel">
+        <h3 class="battle-title" id="battleTitle">心境試煉：惴慄心魔</h3>
+
+        <div class="enemy-info">
+          <div class="enemy-name" id="enemyName">👤 惴慄心魔</div>
+          <div class="enemy-hp">
+            <div class="bar-outer"><div class="hp-bar" id="enemyHpBar" style="width: 100%"></div></div>
+          </div>
+        </div>
+
+        <div class="question-battle">
+          <div class="battle-question" id="battleQuestion">
+            試解釋「恒惴慄」三字之意涵，以此擊破心魔！
+          </div>
+          <div class="options-group" id="optionsGroup"></div>
+          <div class="battle-actions">
+            <button type="button" class="skill-btn skill-defend" id="tipBtn" onclick="defend()">🛡️ 凝神靜思（提示）</button>
+            <button type="button" class="skill-btn skill-heal" onclick="heal()">🍵 飲茶定神（回復）</button>
+            <button type="button" class="skill-btn skill-retry" id="retryBtn" onclick="retryBattle()">🔄 再試一次</button>
+            <button type="button" class="skill-btn skill-next" id="nextBtn" onclick="nextLevelFlow()">➡️ 繼續前行</button>
+          </div>
+        </div>
+
+        <div class="battle-log" id="battleLog">
+          戰鬥開始！面對內心的惴慄心魔，請選擇正確答案一擊破之。
+        </div>
+      </div>
+
+      <div class="map-panel" id="mapPanel">
+        <div class="map-header">
+          <div class="map-title">🗺️ 西山山水遊歷圖</div>
+          <div class="explore-progress">已探索：<span id="exploredCount">1</span> / 6 處</div>
+        </div>
+
+        <div class="map-container">
+          <div class="map-bg-mountain"></div>
+          <div class="map-bg-river"></div>
+
+          <div class="map-point current unlocked" style="top: 75%; left: 12%;" id="spot0" onclick="moveToSpot(0)">
+            亭
+            <div class="map-label">法華西亭</div>
+          </div>
+          <div class="map-point unlocked" style="top: 65%; left: 28%;" id="spot1" onclick="moveToSpot(1)">
+            渡
+            <div class="map-label">染溪渡口</div>
+          </div>
+          <div class="map-point locked" style="top: 55%; left: 45%;" id="spot2" onclick="moveToSpot(2)">
+            林
+            <div class="map-label">榛莽荒徑</div>
+          </div>
+          <div class="map-point locked" style="top: 40%; left: 62%;" id="spot3" onclick="moveToSpot(3)">
+            亭
+            <div class="map-label">半山石亭</div>
+          </div>
+          <div class="map-point locked" style="top: 20%; left: 78%;" id="spot4" onclick="moveToSpot(4)">
+            巔
+            <div class="map-label">西山絕頂</div>
+          </div>
+          <div class="map-point locked" style="top: 10%; left: 50%;" id="spot5" onclick="moveToSpot(5)">
+            境
+            <div class="map-label">萬化冥合</div>
+          </div>
+        </div>
+
+        <div class="spot-detail" id="spotDetail"></div>
+      </div>
+
+      <div class="bag-panel" id="bagPanel">
+        <h3 class="scene-title">🎒 行囊物品</h3>
+        <div class="bag-grid" id="bagGrid">
+          <div class="item-card" onclick="useItem('tea')">
+            <div class="item-icon">🍵</div>
+            <div class="item-name">龍井茶</div>
+            <div class="item-desc">回復20點心神值</div>
+            <div class="item-count">數量：<span id="countTea">3</span></div>
+          </div>
+          <div class="item-card" onclick="useItem('wine')">
+            <div class="item-icon">🍶</div>
+            <div class="item-name">壺中酒</div>
+            <div class="item-desc">恢復30點文氣值</div>
+            <div class="item-count">數量：<span id="countWine">2</span></div>
+          </div>
+          <div class="item-card" onclick="useItem('scroll')">
+            <div class="item-icon">📜</div>
+            <div class="item-name">古文殘卷</div>
+            <div class="item-desc">臨時提升文採</div>
+            <div class="item-count">數量：<span id="countScroll">1</span></div>
+          </div>
+          <div class="item-card" onclick="useItem('pine')">
+            <div class="item-icon">🌲</div>
+            <div class="item-name">松枝</div>
+            <div class="item-desc">山中拾得，可辟穢</div>
+            <div class="item-count">數量：<span id="countPine">0</span></div>
+          </div>
+          <div class="item-card" onclick="useItem('stone')">
+            <div class="item-icon">🪨</div>
+            <div class="item-name">西山石</div>
+            <div class="item-desc">山頂奇石，可鎮心</div>
+            <div class="item-count">數量：<span id="countStone">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="talent-panel" id="talentPanel">
+        <h3 class="scene-title">⭐ 職業天賦譜</h3>
+        <div class="talent-grid">
+          <div class="talent-card locked" id="talent1">
+            <div class="talent-icon">🤝</div>
+            <div class="talent-name">社工 / 輔導員</div>
+            <div class="talent-effect">
+              【陪伴之心】心境屬性+2<br>
+              【共情之力】答題提示次數+1<br>
+              解鎖條件：通過第一關（恒惴慄）
+            </div>
+          </div>
+          <div class="talent-card locked" id="talent2">
+            <div class="talent-icon">🌿</div>
+            <div class="talent-name">環境設計師</div>
+            <div class="talent-effect">
+              【開拓之心】膽識屬性+2<br>
+              【破障之力】開路關卡傷害加成<br>
+              解鎖條件：通過第二關（斫榛莽）
+            </div>
+          </div>
+          <div class="talent-card locked" id="talent3">
+            <div class="talent-icon">🏙️</div>
+            <div class="talent-name">城市規劃師</div>
+            <div class="talent-effect">
+              【全局之心】洞察屬性+2<br>
+              【遠見之力】宏觀視野加成<br>
+              解鎖條件：通過第三關（尺寸千里）
+            </div>
+          </div>
+          <div class="talent-card locked" id="talent4">
+            <div class="talent-icon">🗺️</div>
+            <div class="talent-name">旅遊策劃 / 酒店管理</div>
+            <div class="talent-effect">
+              【審美之心】文採屬性+2<br>
+              【傳美之力】景色題加成<br>
+              解鎖條件：通過第四關（猶不欲歸）
+            </div>
+          </div>
+          <div class="talent-card locked" id="talent5">
+            <div class="talent-icon">✨</div>
+            <div class="talent-name">心理治療師 / 教師</div>
+            <div class="talent-effect">
+              【悟道之心】全屬性+1<br>
+              【啟蒙之力】最終結局昇華<br>
+              解鎖條件：通過第五關（心凝形釋）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-panel-inner" id="statusPanel">
+        <h3 class="scene-title">📊 角色屬性</h3>
+        <div style="max-width: 500px; margin: 0 auto;">
+          <div class="stat-row">
+            <span class="stat-name">📖 文採</span>
+            <div class="stat-bar"><div class="stat-fill" id="statWen" style="width: 70%"></div></div>
+            <span class="stat-val" id="valWen">7</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💚 心境</span>
+            <div class="stat-bar"><div class="stat-fill" id="statXin" style="width: 50%"></div></div>
+            <span class="stat-val" id="valXin">5</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">⚔️ 膽識</span>
+            <div class="stat-bar"><div class="stat-fill" id="statDan" style="width: 60%"></div></div>
+            <span class="stat-val" id="valDan">6</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">👁️ 洞察</span>
+            <div class="stat-bar"><div class="stat-fill" id="statDong" style="width: 65%"></div></div>
+            <span class="stat-val" id="valDong">6</span>
+          </div>
+          <div style="margin-top: 30px; padding: 20px; background: #f8faf9; border-radius: 10px;">
+            <p><strong>當前稱號：</strong><span id="statusTitleText">貶謫文人</span></p>
+            <p><strong>已遊歷景點：</strong><span id="spotProgressText">1</span> 處</p>
+            <p><strong>已解鎖天賦：</strong><span id="talentCount">0</span> / 5</p>
+            <p><strong>當前關卡：</strong>第 <span id="levelProgressText">1</span> 關</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="ending-screen" id="endingScreen">
+  <h2 class="ending-title">【結局 · 西山悟道】</h2>
+  <div class="ending-text" id="endingText">
+    心凝形釋，與萬化冥合。<br><br>
+    你終於登上西山之巔，俯瞰天地，尺寸千里，四望如一。昔日惴慄之心，盡數消散。你明白了——真正的山水，不在於遍覽名勝，而在於心與造化相融。<br><br>
+    從此以後，你不再是那個鬱鬱寡歡的貶謫文人，而是悟透了天地真理的智者。這趟西山之旅，是你人生的轉機，也是心靈的重生。<br><br>
+    【後世評價】：「柳宗元西山一遊，開千古山水文之境界。」
+  </div>
+  <button type="button" class="menu-btn" onclick="location.reload()">🔄 重新開始</button>
+</div>
+
+<script>
+  const player = {
+    name: "柳子厚",
+    title: "貶謫文人 · 初入西山",
+    hp: 100,
+    maxHp: 100,
+    mp: 100,
+    maxMp: 100,
+    stats: { wen: 7, xin: 5, dan: 6, dong: 6 },
+    items: { tea: 3, wine: 2, scroll: 1, pine: 0, stone: 0 },
+    talents: [],
+    clearedLevels: [],
+    currentLevel: 1,
+    currentSpot: 0,
+    visitedSpots: [true, false, false, false, false, false],
+    unlockedSpots: [true, true, false, false, false, false],
+    tipsLeft: 2
+  };
+
+  const spots = [
+    {
+      name: "🏯 法華西亭",
+      scene: "亭在法華寺西側，居高臨下，可遠眺西山。憑欄而立，但見西山蒼翠，隱現於雲氣之間，其高下之勢，昂然獨立，不與培塿為類。你坐於亭中，閒望山色，心中鬱結似有鬆動。",
+      actions: ["憑欄遠眺", "亭中歇息"],
+      battle: null,
+      next: 1
+    },
+    {
+      name: "🌊 染溪渡口",
+      scene: "溪水清淺，瀅瀅可愛。溪岸草木繁盛，涼風習習。渡頭有小舟繫於柳下，山鳥時鳴，愈顯清幽。過此溪，便入西山之境。遙望前路，榛莽叢生，似無人行之路。",
+      actions: ["臨溪照影", "觀渡沉思"],
+      battle: 1,
+      next: 2
+    },
+    {
+      name: "🌿 榛莽荒徑",
+      scene: "雜草叢生，荊棘遍地，山路荒蕪久矣。四周古木參天，藤蘿纏繞，時聞蟲鳥之聲。你命僕人斫榛莽、焚茅茷，一路開闢前行。林深處，隱隱有山氣襲人。",
+      actions: ["揮斧斫棘", "披草尋路"],
+      battle: 2,
+      next: 3
+    },
+    {
+      name: "⛰️ 半山石亭",
+      scene: "行至山腰，有廢亭存焉。石柱傾頹，苔痕遍佈，然坐於此處，已可俯瞰半城風光。山風徐來，衣袂飄然，胸中悶氣為之一掃。稍作歇息，便可繼續登頂。",
+      actions: ["憑亭遠望", "倚石休憩"],
+      battle: 3,
+      next: 4
+    },
+    {
+      name: "🌄 西山絕頂",
+      scene: "終登山巔！放眼望去，數州之土壤，皆在衽席之下。其高下之勢，岈然洼然，若垤若穴，尺寸千里，攢蹙累積，莫得遯隱。縈青繚白，外與天際，四望如一。天地遼闊，一覽無餘。",
+      actions: ["縱覽山河", "引觴滿酌"],
+      battle: 4,
+      next: 5
+    },
+    {
+      name: "✨ 萬化冥合之境",
+      scene: "暮色漸合，山光斂影。你靜坐山巔，閉目凝神。洋洋乎與造物者遊，而不知其所窮；飄飄乎與萬化俱往，而不知其所止。心凝形釋，與萬化冥合。物我兩忘，天地一心。",
+      actions: ["靜心悟道", "感受天機"],
+      battle: 5,
+      next: null,
+      final: true
+    }
+  ];
+
+  const levels = [
+    {
+      id: 1,
+      title: "第一幕：惴慄之境",
+      enemy: "👤 惴慄心魔",
+      question: "試解釋「恒惴慄」三字之意涵，以此擊破心魔！",
+      options: [
+        "時常恐懼不安，反映作者貶謫後的鬱結心境",
+        "身體顫抖不停，因為山中環境險惡寒冷",
+        "做事小心翼翼，害怕得罪當朝權貴",
+        "內心愧疚自責，後悔當初的政治選擇"
+      ],
+      correct: 0,
+      tip: "「恒」是常常、總是；「惴慄」是因恐懼而戰慄。結合作者的處境思考。",
+      damage: 100,
+      talent: 1,
+      talentStats: { xin: 2 },
+      tipBonus: 1
+    },
+    {
+      id: 2,
+      title: "第二幕：披荊斬棘",
+      enemy: "🌿 榛荊障礙",
+      question: "何謂「斫榛莽，焚茅茷」？體現了作者怎樣的精神？",
+      options: [
+        "砍伐雜草、燒除茅草，體現不畏艱難、開拓前行的精神",
+        "破壞植被、濫墾山林，體現作者急躁破壞的性格",
+        "尋找柴火煮飯，體現旅途勞頓、生活艱辛",
+        "清理道路鋪平路面，體現體貼僕人的品格"
+      ],
+      correct: 0,
+      tip: "「斫」是砍，「榛莽」是叢生的雜草；「茅茷」是茂盛的茅草。這是開山闢路的動作。",
+      damage: 100,
+      talent: 2,
+      talentStats: { dan: 2 }
+    },
+    {
+      id: 3,
+      title: "第三幕：登峰攬勝",
+      enemy: "🌫️ 迷霧障眼",
+      question: "「尺寸千里」描繪了怎樣的景象？帶給作者什麼改變？",
+      options: [
+        "站在山頂，千里之景如在尺寸之間，視野與心境豁然開闊",
+        "丈量山路千里，說明西山非常高大，行走極其疲憊",
+        "眼前景物只有尺寸大小，反襯視力變差",
+        "地圖上尺寸代表千里，說明作者精通地理測繪"
+      ],
+      correct: 0,
+      tip: "這是誇張的寫法，形容登高望遠，遼闊的景色盡收眼底。",
+      damage: 100,
+      talent: 3,
+      talentStats: { dong: 2 }
+    },
+    {
+      id: 4,
+      title: "第四幕：山水縈繞",
+      enemy: "🌄 美景惑心",
+      question: "為何作者「至無所見，而猶不欲歸」？",
+      options: [
+        "沉醉於西山美景，心靈得到解脫，流連忘返不願離去",
+        "天色太晚看不清路，無法下山回家",
+        "山中飲酒過多，身體疲倦走不動",
+        "與友人相約等待，不願獨自離去"
+      ],
+      correct: 0,
+      tip: "結合作者的情感變化：從之前的「惴慄」到此刻的精神寄託。",
+      damage: 100,
+      talent: 4,
+      talentStats: { wen: 2 }
+    },
+    {
+      id: 5,
+      title: "最終幕：萬化冥合",
+      enemy: "🌀 自我執念",
+      question: "何謂「心凝形釋，與萬化冥合」？最貼切的理解是？",
+      options: [
+        "心神凝聚忘卻形體，與天地萬物融為一體，達到物我兩忘之境",
+        "心神凝滯身體放鬆，因為太累而進入睡眠狀態",
+        "閉上眼睛放鬆身體，感受大自然的氣息",
+        "專心思考哲理，忘記了周圍的事物"
+      ],
+      correct: 0,
+      tip: "這是本文的核心哲理，是一種超越世俗、與自然合一的精神境界。",
+      damage: 100,
+      talent: 5,
+      talentStats: { wen: 1, xin: 1, dan: 1, dong: 1 }
+    }
+  ];
+
+  const titles = [
+    "貶謫文人 · 初入西山",
+    "尋山書生 · 初破惴慄",
+    "開路行者 · 披荊斬棘",
+    "登高者 · 尺寸千里",
+    "山水知音 · 猶不欲歸",
+    "西山悟道者 · 萬化冥合"
+  ];
+
+  let currentBattle = null;
+  let battleOptions = [];
+  let enemyHp = 100;
+  let answered = false;
+  let battleWon = false;
+
+  function showCreate() {
+    document.getElementById('titleScreen').style.display = 'none';
+    document.getElementById('createChar').style.display = 'block';
+  }
+
+  function showStory() {
+    alert("【故事背景】\n\n元和四年，柳宗元貶居永州。\n\n仕途失意，內心鬱結，終日惴惴不安。\n遂寄情山水，遍遊州內名勝，卻始終難解心結。\n\n一日偶然望見西山，氣象獨特，於是啟程探尋。\n這一趟旅程，不僅是尋山，更是尋道、尋心。\n\n你將化身這位失意文人，踏上西山悟道之旅。");
+  }
+
+  function startGame() {
+    player.name = document.getElementById('playerName').value.trim() || "柳子厚";
+    document.getElementById('nameDisplay').textContent = player.name;
+    document.getElementById('createChar').style.display = 'none';
+    document.getElementById('gameMain').style.display = 'block';
+    updateHpMp();
+    updateTitle();
+    moveToSpot(0);
+    switchMenu('story');
+  }
+
+  function hideAllPanels() {
+    ['storyPanel', 'battlePanel', 'mapPanel', 'bagPanel', 'talentPanel', 'statusPanel']
+      .forEach(function (id) {
+        document.getElementById(id).style.display = 'none';
+      });
+  }
+
+  function switchMenu(type) {
+    document.querySelectorAll('.menu-item').forEach(function (item) {
+      item.classList.toggle('active', item.getAttribute('data-menu') === type);
+    });
+
+    hideAllPanels();
+
+    if (type === 'story') document.getElementById('storyPanel').style.display = 'block';
+    if (type === 'battle') document.getElementById('battlePanel').style.display = 'block';
+    if (type === 'map') {
+      document.getElementById('mapPanel').style.display = 'block';
+      renderSpotDetail(player.currentSpot);
+    }
+    if (type === 'bag') document.getElementById('bagPanel').style.display = 'block';
+    if (type === 'talent') document.getElementById('talentPanel').style.display = 'block';
+    if (type === 'status') {
+      document.getElementById('statusPanel').style.display = 'block';
+      updateStatusDisplay();
+    }
+  }
+
+  function unlockSpot(id) {
+    if (id == null || id < 0 || id >= spots.length) return;
+    if (player.unlockedSpots[id]) return;
+    player.unlockedSpots[id] = true;
+    var el = document.getElementById('spot' + id);
+    el.classList.remove('locked');
+    el.classList.add('unlocked');
+  }
+
+  function isLevelCleared(levelId) {
+    return player.clearedLevels.indexOf(levelId) !== -1;
+  }
+
+  function moveToSpot(id) {
+    if (!player.unlockedSpots[id]) {
+      alert("此地尚未開啟，需先通過前處試煉方可前行。");
+      return;
+    }
+
+    player.currentSpot = id;
+    document.querySelectorAll('.map-point').forEach(function (p, idx) {
+      p.classList.remove('current');
+      if (idx === id) p.classList.add('current');
+      if (player.visitedSpots[idx]) p.classList.add('visited');
+      if (player.unlockedSpots[idx]) {
+        p.classList.remove('locked');
+        p.classList.add('unlocked');
+      }
+    });
+
+    if (!player.visitedSpots[id]) {
+      player.visitedSpots[id] = true;
+      player.stats.dong += 1;
+      updateExploredCount();
+      setTimeout(function () {
+        alert("🌿 首次探索新景點！\n\n👁️ 洞察 +1\n你在山水間增長了見識。");
+        updateStatusDisplay();
+      }, 200);
+    }
+
+    renderSpotDetail(id);
+    switchMenu('map');
+  }
+
+  function renderSpotDetail(id) {
+    var spot = spots[id];
+    var detail = document.getElementById('spotDetail');
+    var actionBtns = '';
+
+    spot.actions.forEach(function (act, idx) {
+      actionBtns += '<button type="button" class="spot-btn" onclick="spotAction(' + idx + ')">' + act + '</button>';
+    });
+
+    if (spot.battle != null) {
+      if (!isLevelCleared(spot.battle) && player.currentLevel === spot.battle) {
+        actionBtns += '<button type="button" class="spot-btn primary" onclick="startBattle(' + spot.battle + ')">⚔️ 此地試煉</button>';
+      } else if (isLevelCleared(spot.battle)) {
+        actionBtns += '<button type="button" class="spot-btn" disabled>✅ 試煉已通過</button>';
+      } else {
+        actionBtns += '<button type="button" class="spot-btn" disabled>🔒 需先通過第 ' + player.currentLevel + ' 關試煉</button>';
+      }
+    }
+
+    if (spot.next != null) {
+      if (player.unlockedSpots[spot.next]) {
+        actionBtns += '<button type="button" class="spot-btn primary" onclick="moveToSpot(' + spot.next + ')">前往下一處 →</button>';
+      } else if (spot.battle != null && !isLevelCleared(spot.battle)) {
+        actionBtns += '<button type="button" class="spot-btn" disabled>通過試煉後可前進</button>';
+      }
+    }
+
+    detail.innerHTML =
+      '<div class="spot-name">' + spot.name + '</div>' +
+      '<div class="spot-scene">' + spot.scene + '</div>' +
+      '<div class="spot-actions">' + actionBtns + '</div>';
+  }
+
+  function updateExploredCount() {
+    var count = player.visitedSpots.filter(Boolean).length;
+    document.getElementById('exploredCount').textContent = count;
+    document.getElementById('spotProgressText').textContent = count;
+  }
+
+  function spotAction(idx) {
+    switch (player.currentSpot) {
+      case 0:
+        if (idx === 0) {
+          alert("你憑欄遠眺，只見西山如畫，橫亙天際。\n\n「其高下之勢，昂然獨立，不與培塿為類。」\n\n你心中暗暗稱奇，更生探訪之意。");
+        } else {
+          restHeal();
+        }
+        break;
+      case 1:
+        if (idx === 0) {
+          alert("你臨溪照影，只見溪水清冽，映出自己容顏。\n\n幾許滄桑，幾許憔悴。\n\n💚 心神稍稍安定。");
+          player.hp = Math.min(player.maxHp, player.hp + 10);
+          updateHpMp();
+        } else {
+          alert("你立於渡頭，觀水沉思。\n\n「過湘江，緣染溪」——前路榛莽，試煉將至。\n\n請先完成此地心境試煉，方可深入西山。");
+        }
+        break;
+      case 2:
+        if (idx === 0) {
+          alert("你揮斧斫去雜草荊棘，一路開闢道路。\n\n「斫榛莽，焚茅茷」，雖是辛勞，卻有開拓的快意。\n\n⚔️ 膽識 +1");
+          player.stats.dan += 1;
+          player.items.pine += 1;
+          document.getElementById('countPine').textContent = player.items.pine;
+        } else {
+          alert("你披開草叢，尋覓山路蹤跡。\n\n草木深處，似有古徑遺痕。\n\n通過此地試煉後，便可通往半山。");
+        }
+        break;
+      case 3:
+        if (idx === 0) {
+          alert("你憑亭遠望，視野已開。\n\n城郭村落，盡在足下；山嵐雲氣，環繞身邊。\n\n已見西山氣象之半，愈發期待山頂之景。");
+        } else {
+          restHeal(true);
+          alert("你倚石歇息，山風送爽，疲勞盡消。");
+        }
+        break;
+      case 4:
+        if (idx === 0) {
+          alert("你縱覽山河，心曠神怡！\n\n「尺寸千里，攢蹙累積，莫得遯隱。縈青繚白，外與天際，四望如一。」\n\n💚 心境 +1");
+          player.stats.xin += 1;
+          player.items.stone += 1;
+          document.getElementById('countStone').textContent = player.items.stone;
+        } else {
+          alert("你引觴滿酌，頹然就醉。\n\n酒入愁腸，化作山水意氣。\n\n🍶 文氣回滿！");
+          player.mp = player.maxMp;
+          updateHpMp();
+        }
+        break;
+      case 5:
+        if (idx === 0) {
+          alert("你靜心悟道，物我兩忘。\n\n「心凝形釋，與萬化冥合。」\n\n天地與我並生，萬物與我為一。");
+        } else {
+          alert("你感受天機，心如明鏡。\n\n從前種種，皆為過往；今後種種，皆是新生。");
+        }
+        break;
+    }
+    updateStatusDisplay();
+    renderSpotDetail(player.currentSpot);
+  }
+
+  function startBattle(levelId) {
+    if (isLevelCleared(levelId)) {
+      alert("此關試煉已通過。");
+      return;
+    }
+    if (levelId !== player.currentLevel) {
+      alert("請先完成第 " + player.currentLevel + " 關試煉。");
+      return;
+    }
+
+    currentBattle = levels[levelId - 1];
+    enemyHp = 100;
+    answered = false;
+    battleWon = false;
+    battleOptions = shuffleBattleOptions(currentBattle);
+
+    document.getElementById('battleTitle').textContent = currentBattle.title + " · 試煉";
+    document.getElementById('enemyName').textContent = currentBattle.enemy;
+    document.getElementById('battleQuestion').textContent = currentBattle.question;
+    document.getElementById('enemyHpBar').style.width = '100%';
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'none';
+    document.getElementById('tipBtn').style.display = 'inline-block';
+    document.getElementById('battleLog').innerHTML = '戰鬥開始！面對' + currentBattle.enemy + '，請選擇正確答案一擊破之。';
+
+    renderBattleOptions();
+
+    hideAllPanels();
+    document.getElementById('battlePanel').style.display = 'block';
+    document.querySelectorAll('.menu-item').forEach(function (item) {
+      item.classList.remove('active');
+    });
+  }
+
+  function shuffleBattleOptions(battle) {
+    var items = battle.options.map(function (text, i) {
+      return { text: text, correct: i === battle.correct };
+    });
+    for (var i = items.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = items[i];
+      items[i] = items[j];
+      items[j] = tmp;
+    }
+    return items;
+  }
+
+  function renderBattleOptions() {
+    var optGroup = document.getElementById('optionsGroup');
+    optGroup.innerHTML = '';
+    battleOptions.forEach(function (opt, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      btn.textContent = String.fromCharCode(65 + idx) + '. ' + opt.text;
+      btn.onclick = function () { selectOption(idx); };
+      optGroup.appendChild(btn);
+    });
+  }
+
+  function selectOption(idx) {
+    if (!currentBattle || answered || battleWon) return;
+    answered = true;
+
+    var buttons = document.querySelectorAll('#optionsGroup .option-btn');
+    buttons.forEach(function (btn) { btn.disabled = true; });
+
+    if (battleOptions[idx] && battleOptions[idx].correct) {
+      buttons[idx].classList.add('correct');
+      var bonus = Math.floor(player.stats.wen * 2);
+      if (player.talents.indexOf(2) !== -1 && currentBattle.id === 2) bonus += 20;
+      var dmg = currentBattle.damage + bonus;
+      enemyHp = Math.max(0, enemyHp - dmg);
+      document.getElementById('enemyHpBar').style.width = enemyHp + '%';
+      addLog("💥 一語中的！對" + currentBattle.enemy + "造成 " + dmg + " 點文氣傷害！");
+
+      battleWon = true;
+      setTimeout(function () {
+        addLog("🎉 試煉通過！你擊破了關卡，獲得成長！");
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        document.getElementById('retryBtn').style.display = 'none';
+        document.getElementById('tipBtn').style.display = 'none';
+      }, 400);
+    } else {
+      buttons[idx].classList.add('wrong');
+      for (var ci = 0; ci < battleOptions.length; ci++) {
+        if (battleOptions[ci].correct) {
+          buttons[ci].classList.add('correct');
+          break;
+        }
+      }
+      var dmgTaken = 15;
+      player.hp = Math.max(0, player.hp - dmgTaken);
+      updateHpMp();
+      addLog("❌ 選項有誤，反受其擾，心神 -" + dmgTaken);
+
+      if (player.hp <= 0) {
+        addLog("💔 心神耗盡，你敗下陣來...");
+        setTimeout(function () {
+          player.hp = 30;
+          updateHpMp();
+          currentBattle = null;
+          switchMenu('map');
+        }, 1200);
+      } else {
+        addLog("心神尚存。可再試一次，或先飲茶定神。");
+        document.getElementById('retryBtn').style.display = 'inline-block';
+      }
+    }
+  }
+
+  function retryBattle() {
+    if (!currentBattle || battleWon) return;
+    answered = false;
+    battleOptions = shuffleBattleOptions(currentBattle);
+    document.getElementById('retryBtn').style.display = 'none';
+    document.getElementById('battleLog').innerHTML = '再次凝神——請選擇正確答案。';
+    renderBattleOptions();
+  }
+
+  function defend() {
+    if (!currentBattle) {
+      alert("目前不在試煉中。");
+      return;
+    }
+    if (battleWon) return;
+    if (player.tipsLeft <= 0) {
+      addLog("提示次數已用盡！");
+      return;
+    }
+    player.tipsLeft -= 1;
+    addLog("💡 你凝神靜思，有所頓悟：" + currentBattle.tip + "（剩餘提示 " + player.tipsLeft + " 次）");
+  }
+
+  function heal() {
+    if (player.items.tea <= 0) {
+      if (document.getElementById('battlePanel').style.display === 'block') {
+        addLog("茶葉已用盡！可在背包中查看物品。");
+      } else {
+        alert("茶葉已用盡！");
+      }
+      return;
+    }
+    player.items.tea -= 1;
+    document.getElementById('countTea').textContent = player.items.tea;
+    var healAmt = 25;
+    player.hp = Math.min(player.maxHp, player.hp + healAmt);
+    updateHpMp();
+    if (document.getElementById('battlePanel').style.display === 'block') {
+      addLog("🍵 飲下一杯清茶，心神安定，恢復 " + healAmt + " 點心神值。");
+    } else {
+      alert("🍵 飲茶定神，恢復 " + healAmt + " 點心神值。");
+    }
+  }
+
+  function restHeal(silent) {
+    player.hp = Math.min(player.maxHp, player.hp + 20);
+    player.mp = Math.min(player.maxMp, player.mp + 20);
+    updateHpMp();
+    if (!silent) {
+      alert("你小憩片刻，心神與文氣都有所恢復。\n❤️ 心神 +20\n💧 文氣 +20");
+    }
+  }
+
+  function nextLevelFlow() {
+    if (!currentBattle || !battleWon) return;
+
+    var clearedId = currentBattle.id;
+    if (!isLevelCleared(clearedId)) {
+      player.clearedLevels.push(clearedId);
+    }
+
+    player.stats.xin += 1;
+    player.stats.wen += 1;
+
+    var talentId = currentBattle.talent;
+    if (player.talents.indexOf(talentId) === -1) {
+      player.talents.push(talentId);
+      var talentEl = document.getElementById('talent' + talentId);
+      talentEl.classList.remove('locked');
+      talentEl.classList.add('unlocked');
+
+      var bonus = currentBattle.talentStats || {};
+      Object.keys(bonus).forEach(function (key) {
+        player.stats[key] += bonus[key];
+      });
+      if (currentBattle.tipBonus) {
+        player.tipsLeft += currentBattle.tipBonus;
+      }
+    }
+
+    // 通關後解鎖下一景點（景點 index = 關卡 id）
+    var nextSpot = clearedId + 1;
+    unlockSpot(nextSpot);
+
+    if (clearedId < 5) {
+      player.currentLevel = clearedId + 1;
+      updateTitle();
+      alert("🎊 恭喜通過試煉！\n\n📖 文採 +1\n💚 心境 +1\n⭐ 解鎖新天賦職業\n🗺️ 開放新的探索區域\n\n繼續探索西山吧！");
+      currentBattle = null;
+      battleWon = false;
+      switchMenu('map');
+      moveToSpot(Math.min(nextSpot, spots.length - 1));
+    } else {
+      updateTitle();
+      currentBattle = null;
+      showEnding();
+    }
+    updateStatusDisplay();
+  }
+
+  function updateTitle() {
+    var idx = Math.min(player.clearedLevels.length, titles.length - 1);
+    player.title = titles[idx];
+    document.getElementById('titleDisplay').textContent = player.title;
+    document.getElementById('statusTitleText').textContent = player.title;
+  }
+
+  function useItem(item) {
+    if (item === 'tea') {
+      if (player.items.tea <= 0) { alert("物品不足！"); return; }
+      player.items.tea -= 1;
+      document.getElementById('countTea').textContent = player.items.tea;
+      player.hp = Math.min(player.maxHp, player.hp + 20);
+      alert("飲下龍井茶，心神值回復20點。");
+    }
+    if (item === 'wine') {
+      if (player.items.wine <= 0) { alert("物品不足！"); return; }
+      player.items.wine -= 1;
+      document.getElementById('countWine').textContent = player.items.wine;
+      player.mp = Math.min(player.maxMp, player.mp + 30);
+      alert("飲下壺中酒，文氣值恢復30點。");
+    }
+    if (item === 'scroll') {
+      if (player.items.scroll <= 0) { alert("物品不足！"); return; }
+      player.items.scroll -= 1;
+      document.getElementById('countScroll').textContent = player.items.scroll;
+      player.stats.wen += 2;
+      alert("誦讀古文殘卷，文採 +2！");
+    }
+    if (item === 'pine') {
+      if (player.items.pine <= 0) { alert("尚未取得松枝。可在榛莽荒徑「揮斧斫棘」拾得。"); return; }
+      alert("松枝散發清氣，可辟山間邪祟。\n\n據說是山中長者遺留之物。");
+    }
+    if (item === 'stone') {
+      if (player.items.stone <= 0) { alert("尚未取得西山石。可在西山絕頂「縱覽山河」拾得。"); return; }
+      player.hp = Math.min(player.maxHp, player.hp + 15);
+      updateHpMp();
+      alert("西山之石，歷經風霜。\n\n握於手中，似有鎮心之效。❤️ 心神 +15");
+    }
+    updateHpMp();
+    updateStatusDisplay();
+  }
+
+  function updateHpMp() {
+    var hpPct = Math.max(0, Math.min(100, player.hp / player.maxHp * 100));
+    var mpPct = Math.max(0, Math.min(100, player.mp / player.maxMp * 100));
+    document.getElementById('hpBar').style.width = hpPct + '%';
+    document.getElementById('mpBar').style.width = mpPct + '%';
+    document.getElementById('hpText').textContent = player.hp;
+    document.getElementById('hpMaxText').textContent = player.maxHp;
+    document.getElementById('mpText').textContent = player.mp;
+    document.getElementById('mpMaxText').textContent = player.maxMp;
+  }
+
+  function statBarWidth(value) {
+    return Math.min(100, value * 10) + '%';
+  }
+
+  function updateStatusDisplay() {
+    var s = player.stats;
+    document.getElementById('statWen').style.width = statBarWidth(s.wen);
+    document.getElementById('valWen').textContent = s.wen;
+    document.getElementById('statXin').style.width = statBarWidth(s.xin);
+    document.getElementById('valXin').textContent = s.xin;
+    document.getElementById('statDan').style.width = statBarWidth(s.dan);
+    document.getElementById('valDan').textContent = s.dan;
+    document.getElementById('statDong').style.width = statBarWidth(s.dong);
+    document.getElementById('valDong').textContent = s.dong;
+    document.getElementById('talentCount').textContent = player.talents.length;
+    document.getElementById('levelProgressText').textContent = player.currentLevel;
+    document.getElementById('statusTitleText').textContent = player.title;
+    updateExploredCount();
+  }
+
+  function addLog(msg) {
+    var log = document.getElementById('battleLog');
+    log.innerHTML += '<br>' + msg;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function showEnding() {
+    document.getElementById('gameMain').style.display = 'none';
+    document.getElementById('endingScreen').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>

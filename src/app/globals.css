@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --sky: #e7f3ee;
+  --paper: #f2f7f4;
+  --paper-bright: #fbfefc;
+  --mist: #d9ebe3;
+  --ink: #24352f;
+  --ink-muted: #5f736a;
+  --ink-green: #2f6f5e;
+  --ink-green-deep: #1f4d41;
+  --seal: #a65d4e;
+  --seal-deep: #8a4a3d;
+  --background: var(--sky);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-serif);
+  --font-display: var(--font-serif);
+  --font-serif: var(--font-serif);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-serif), "Noto Serif TC", "Source Han Serif TC",
+    "思源宋體", "MingLiU", "PMingLiU", serif;
+  font-synthesis: none;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Titles reuse the same TC-complete face so 繁體 glyphs stay consistent */
+  --font-display: var(--font-serif);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ink-green) 28%, white);
+  color: var(--ink-green-deep);
+}
+
+input,
+button,
+textarea {
+  font: inherit;
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
