@@ -1,0 +1,41 @@
+{
+  "name": "xishan-game",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 43127 -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -p 43127 -H 0.0.0.0",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.8",
+    "@react-three/fiber": "^9.7.0",
+    "@trystero-p2p/mqtt": "^0.25.4",
+    "@trystero-p2p/nostr": "^0.25.4",
+    "@trystero-p2p/torrent": "^0.25.4",
+    "@types/three": "^0.186.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^13.4.0",
+    "lucide-react": "^1.46.0",
+    "next": "16.3.5",
+    "peerjs": "^1.5.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwind-merge": "^3.7.0",
+    "three": "^0.186.0",
+    "trystero": "^0.25.4",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.5",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
